@@ -249,7 +249,13 @@ function defaultOutput(project) {
 async function loadPlaywright() {
   const file = path.join(RUNTIME_DIR, 'node_modules', 'playwright', 'index.js');
   if (!fs.existsSync(file)) throw new Error('Factory Playwright runtime is not installed.');
-  return import(pathToFileURL(file).href);
+  const mod = await import(pathToFileURL(file).href);
+  // Playwright's CommonJS entry exposes the browser API under the ESM
+  // default export (observed with Playwright 1.63). Other builds expose it
+  // as named exports, so support both shapes.
+  const api = mod.chromium ? mod : mod.default;
+  if (!api?.chromium) throw new Error('Factory Playwright runtime is not installed.');
+  return api;
 }
 
 async function main() {
