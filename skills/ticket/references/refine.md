@@ -315,12 +315,21 @@ After explicit confirmation:
    approved fields). Do not use `scripts/jira-create.sh` for updates —
    it creates, not updates.
 2. Preserve unrelated ticket data.
-3. After the fields update succeeds, move the issue to
-   `Ready for development` via
-   `scripts/jira-transition.sh <KEY> "Ready for development"`.
-   If the issue is already in `Ready for development`, skip the transition.
-   If no transition to `Ready for development` is available from the current
-   status, report it and stop — do not force a different transition.
+3. After the fields update succeeds, move the issue to its
+   "ready to be picked up for implementation" status:
+   - Check the project's `.factory/memory.md`, when it exists, for a
+     documented project-specific equivalent of "Ready for development"
+     (a project may use a different workflow with no status of that
+     exact name, and may have already recorded which of its own
+     statuses means the same thing). If found, use that status name in
+     place of "Ready for development" below.
+   - Otherwise use the literal status name `Ready for development`.
+   - Transition via `scripts/jira-transition.sh <KEY> "<status name>"`.
+   - If the issue is already in that status, skip the transition.
+   - If no transition to that status is available from the current
+     status, report it and stop — do not force a different transition,
+     and do not guess at a substitute status name that isn't documented
+     in `.factory/memory.md`.
 4. Verify the Jira update succeeded.
 5. Re-read the issue when practical (including `renderedFields.description`
    to confirm headings/lists rendered, not a single paragraph block).
