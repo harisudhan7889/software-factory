@@ -15,7 +15,7 @@ delivery, and continuous improvement.
 - `/factory pr open` — prepare, review, and create a GitHub Pull Request for completed implementation work according to the GitHub Pull Request workflow.
 - `/factory pr resolve-conflicts` — diagnose and resolve Git merge conflicts for the current Pull Request or implementation branch.
 - `/factory pr fix-build` — diagnose and resolve failed GitHub Actions builds for the current Pull Request.
-- `/factory pr review <PR#|branch>` — produce a local, read-only review report for a single Pull Request. For several PRs in one request, dispatch the `pr-review-orchestrator` agent instead.
+- `/factory pr review <PR#|branch>` — produce a review report for a single Pull Request, rendered locally first; the single-PR inline invocation then asks once whether to also post it to GitHub as inline review comments (RFC-0007). For several PRs in one request, dispatch the `pr-review-orchestrator` agent instead, which stays read-only.
 - `/factory pr address-comments [<PR#>]` — triage the unresolved review comments on a Pull Request with the user, implement the approved fixes, answer the reviewers, and record reviewer-stated standing rules in project memory.
 
 ## Scope
@@ -184,10 +184,13 @@ Read `references/address-comments.md` when the user invokes `/factory pr address
 The GitHub PR reference defines the branch, push, Pull Request, CI,
 Jira synchronization, approval, idempotency, and self-improvement rules.
 
-The PR review reference defines the local, read-only review procedure
-(context acquisition, then review-and-render), the R1 report template,
-and when to dispatch the `pr-review-orchestrator` agent for several PRs
-at once (RFC-0004). It never posts to GitHub, commits, or merges.
+The PR review reference defines the review procedure (context
+acquisition, then review-and-render), the R1 report template, when to
+dispatch the `pr-review-orchestrator` agent for several PRs at once
+(RFC-0004), and the single-PR invocation's one-time, opt-in step to post
+the report to GitHub as inline review comments instead of a plain issue
+comment (RFC-0007). It never commits or merges, and never approves or
+requests changes on the Pull Request.
 
 The address-comments reference defines how to work through a Pull
 Request's unresolved review comments (RFC-0006): fetch, two-reviewer
