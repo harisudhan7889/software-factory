@@ -25,9 +25,13 @@
 # start_line/line itself (the caller does, from the R1 report's
 # Location field).
 #
-# The AI-generated disclaimer is appended to the review body here, so it is
-# deterministic and cannot be forgotten — the caller passes only the
-# report's own text.
+# The AI-generated disclaimer is appended to the review body AND to every
+# inline comment here, so it is deterministic and cannot be forgotten — the
+# caller passes only the report's own text. Per-comment disclaimers let
+# `address-comments.md` Phase 11 detect and exclude this factory's own
+# findings from standing-rule candidates when address-comments later fetches
+# this review's threads (its exclusion check string-matches the disclaimer
+# on each comment body, not just the review body).
 #
 # Output: one line — POSTED <review-url>
 
@@ -83,8 +87,14 @@ PAYLOAD=$(jq -n \
     --arg commit_id "$COMMIT" \
     --arg event "COMMENT" \
     --arg body "$FINAL_BODY" \
+    --arg disclaimer "$DISCLAIMER" \
     --slurpfile comments "$COMMENTS_FILE" \
-    '{ commit_id: $commit_id, event: $event, body: $body, comments: $comments[0] }')
+    '{
+        commit_id: $commit_id,
+        event: $event,
+        body: $body,
+        comments: ($comments[0] | map(.body += "\n\n" + $disclaimer))
+    }')
 
 URL=$(printf '%s' "$PAYLOAD" \
     | gh api --method POST "repos/$OWNER/$REPO/pulls/$PR/reviews" --input - --jq '.html_url')
