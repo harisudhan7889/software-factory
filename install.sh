@@ -8,7 +8,11 @@
 #
 # Usage:
 #   ./install.sh [--tool claude|opencode|codex|all|installed] [--copy] [--no-hooks]
-#                [--dry-run] [--uninstall] [--yes]
+#                [--no-edit-guard] [--dry-run] [--uninstall] [--yes]
+#
+# Claude Code: the installer adds "ask" permission rules so that editing a
+# linked factory path (skills, policies, references, factory, agents, adapters)
+# always prompts, even in auto mode. --no-edit-guard skips them.
 #
 # Environment overrides (config directories):
 #   CLAUDE_HOME (default ~/.claude), OPENCODE_HOME (default ~/.config/opencode),
@@ -33,6 +37,7 @@ ROOT="$(cd "$(dirname "$self")" && pwd)"
 TOOL="auto"
 MODE="link"
 HOOKS=1
+EDIT_GUARD=1
 DRY=0
 UNINSTALL=0
 ASSUME_YES=0
@@ -44,10 +49,11 @@ while [ $# -gt 0 ]; do
     --tool) TOOL="${2:-}"; shift 2 ;;
     --copy) MODE="copy"; shift ;;
     --no-hooks) HOOKS=0; shift ;;
+    --no-edit-guard) EDIT_GUARD=0; shift ;;
     --dry-run) DRY=1; shift ;;
     --uninstall) UNINSTALL=1; shift ;;
     --yes|-y) ASSUME_YES=1; shift ;;
-    -h|--help) sed -n '2,19p' "$self" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,23p' "$self" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unknown option: $1 (try --help)" >&2; exit 2 ;;
   esac
 done
@@ -287,6 +293,48 @@ with open(path, "w") as f:
 PY
 }
 
+# Ask-before-edit rules for the factory's linked paths (Claude Code only).
+# An "ask" rule prompts even in auto mode. The rule syntax is documented at
+# https://code.claude.com/docs/en/permissions : "~/" is the home directory and
+# "//" is an absolute path.
+claude_edit_guard() {  # $1 = add|remove
+  local settings home base
+  home="$(claude_home)"
+  settings="$home/settings.json"
+  if [ "$home" = "$HOME/.claude" ]; then base="~/.claude"; else base="/$home"; fi
+  if ! command -v python3 >/dev/null 2>&1; then
+    warn "python3 not found; add ask rules for Edit($base/skills/**) and the other factory paths to $settings yourself"
+    return 0
+  fi
+  [ "$1" = "remove" ] && [ ! -f "$settings" ] && return 0
+  act "$1 edit-guard ask rules in $settings"
+  [ "$DRY" -eq 1 ] && return 0
+  [ -f "$settings" ] && backup_file "$settings"
+  mkdir -p "$(dirname "$settings")"
+  python3 - "$settings" "$base" "$1" <<'PY'
+import json, os, sys
+path, base, action = sys.argv[1], sys.argv[2], sys.argv[3]
+rules = ["Edit(%s/%s/**)" % (base, d)
+         for d in ("skills", "policies", "references", "factory", "agents", "adapters")]
+data = {}
+if os.path.exists(path) and os.path.getsize(path) > 0:
+    with open(path) as f:
+        data = json.load(f)
+perms = data.setdefault("permissions", {})
+ask = perms.setdefault("ask", [])
+if action == "add":
+    for r in rules:
+        if r not in ask:
+            ask.append(r)
+else:
+    ask[:] = [r for r in ask if r not in rules]
+    if not ask: perms.pop("ask", None)
+    if not perms: data.pop("permissions", None)
+with open(path, "w") as f:
+    json.dump(data, f, indent=2); f.write("\n")
+PY
+}
+
 factory_block() {  # $1 = tool
   local home; home="$(home_of "$1")"
   case "$1" in
@@ -317,6 +365,7 @@ install_tool() {
         link_item "$ROOT/adapters" "$home/adapters"
         claude_settings_edit add
       fi
+      [ "$EDIT_GUARD" -eq 1 ] && claude_edit_guard add
       ;;
     opencode)
       write_block "$home/AGENTS.md" "$(factory_block opencode)"
@@ -335,7 +384,7 @@ uninstall_tool() {
   say ""; say "== $(label_of "$tool")  ($home)"
   unlink_shared "$home"
   case "$tool" in
-    claude) remove_block "$home/CLAUDE.md"; claude_settings_edit remove; unlink_item "$home/adapters" ;;
+    claude) remove_block "$home/CLAUDE.md"; claude_settings_edit remove; claude_edit_guard remove; unlink_item "$home/adapters" ;;
     opencode) remove_block "$home/AGENTS.md"; unlink_item "$home/plugins/deny-dangerous.ts" ;;
     codex) remove_block "$home/AGENTS.md" ;;
   esac

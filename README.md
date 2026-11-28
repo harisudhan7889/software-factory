@@ -137,17 +137,18 @@ On macOS you can also double-click `install.command`.
 
 | Tool | Skills | Agents | Global rules | Command guard |
 |---|---|---|---|---|
-| Claude Code (`~/.claude`) | yes | yes | `CLAUDE.md` block | `PreToolUse` hook in `settings.json` |
+| Claude Code (`~/.claude`) | yes | yes | `CLAUDE.md` block | `PreToolUse` hook and edit-guard `ask` rules in `settings.json` |
 | OpenCode (`~/.config/opencode`) | yes | yes | `AGENTS.md` block | `plugins/deny-dangerous.ts` |
 | Codex (`~/.codex`) | yes | no | `AGENTS.md` block | no |
 
-Options: `--tool claude|opencode|codex|all`, `--copy` (copy files instead of linking), `--no-hooks` (skip the command guard), `--uninstall`, `--yes`.
+Options: `--tool claude|opencode|codex|all`, `--copy` (copy files instead of linking), `--no-hooks` (skip the command guard), `--no-edit-guard` (skip the edit-guard rules), `--uninstall`, `--yes`.
 
 How it behaves:
 
 - By default it links to this folder. Run `git pull` here and every tool gets the update. Do not move or delete this folder, or run the installer again after you move it.
 - It never overwrites a file or folder it does not own. It skips the item and tells you.
 - It edits `CLAUDE.md`, `AGENTS.md`, and `settings.json` only inside a marked block (or one hook entry), and saves a `.factory-backup-<time>` copy first. `--uninstall` removes only what it added.
+- **Edit guard (Claude Code only).** The installer adds `ask` permission rules for edits under `~/.claude/skills`, `policies`, `references`, `factory`, `agents`, and `adapters`. Claude Code then asks before it changes a factory file, even in auto mode. Claude Code may also apply a rule to the real files the links point to, so editing this repository can prompt too. Use `--no-edit-guard` to skip the rules. `--uninstall` removes only the rules it added.
 - Config folders can be changed with `CLAUDE_HOME`, `OPENCODE_HOME`, and `CODEX_HOME`.
 - It needs `bash`. The Claude Code hook needs `jq` or `python3`. Windows needs WSL or Git Bash.
 - Restart your tool after you install.
@@ -366,6 +367,8 @@ Purpose: Audit a skill against the Skill Anatomy standard.
 Use when you review or improve a skill. Input is the target `SKILL.md` plus `references/skill-anatomy.md` and `references/audit-methodology.md`.
 
 Result is `PASS`, `PASS WITH RECOMMENDATIONS`, or `FAIL`, with evidence. The skill is read-only. It applies changes only after approval.
+
+It also ships `scripts/check-approval-gate.sh`. The script checks that every self-improvement section either states the approval gate or points to the shared standard. A failure is a Required fix.
 
 ### 20. `policy-audit` — Check a policy
 

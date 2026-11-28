@@ -91,6 +91,12 @@ Ask:
 - Are approvals explicit where needed?
 - Can completion be verified with evidence?
 - Does the skill avoid duplicating another skill's process?
+- If the skill or its references can lead to a change of factory files,
+  does each self-improvement section state the approval gate, or point
+  to the standard that owns it? Run
+  `bash scripts/check-approval-gate.sh <repo-root>`. A failure is a
+  **Required fix**: `GR-APPROVAL-001` requires approval before applying
+  a factory improvement.
 
 ### 4. Check context efficiency
 
@@ -136,6 +142,7 @@ Before completing the audit, confirm:
 - [ ] Supporting files and references were checked when relevant.
 - [ ] Duplication was checked.
 - [ ] Internal consistency was checked.
+- [ ] The approval gate was checked (`scripts/check-approval-gate.sh`).
 - [ ] Findings are evidence-based.
 
 ## Report
