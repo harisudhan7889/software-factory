@@ -78,7 +78,7 @@ read-only.
 | Run the project's checks before commit (Phase 7) | `VER-EVIDENCE-001`. |
 | `Respond only` has a drafted, approved, posted reply | The outcome needs an executed step. |
 | Each standing rule is approved per row, then committed separately or left uncommitted | `GR-APPROVAL-001`. |
-| Only person-authored comments can seed a rule | A bot is not a team decision. |
+| Only person-authored comments can seed a rule | A bot is not a team decision. **Amended 2026-11-28:** a bot's comment (e.g. Copilot) may now seed a rule too — the approval gate (condition 7 of the standard's "Memory — standing rules") is what actually makes it a team decision, not the author. Still excludes this factory's own RFC-0007-posted comments, which are not an external source at all. See `skills/self-improvement/references/standard.md` ("Memory — standing rules," condition 1). |
 | Thread query puts `pageInfo` on `reviewThreads` and on `comments` | `PullRequestReviewThread` has no `pageInfo` field. GitHub rejects it. |
 
 ## Standing rules memory
