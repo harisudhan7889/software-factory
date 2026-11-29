@@ -178,8 +178,12 @@ parallel.
   and the exact change needed when one is warranted.
 - **Reviewer 2 (challenge).** Argue against acting. Look for hidden cost,
   regression, scope creep, conflict with the Story, RFC, or ADR, a false
-  premise, or a cheaper alternative. Return the strongest case and any
-  alternative.
+  premise, or a cheaper alternative. Before citing a new type, state, or UI
+  branch as a hidden cost, check whether an existing fallback/generic code
+  path (an existing error state, existing type variant, existing rendering
+  branch) already covers the fix without new surface area. If one exists,
+  say so instead of asserting the costlier option is required. Return the
+  strongest case and any alternative.
 
 If the tool cannot start sub-agents, run both passes yourself, one after the
 other, challenge pass second, and say so in the report.
