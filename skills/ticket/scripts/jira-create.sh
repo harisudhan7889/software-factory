@@ -76,6 +76,7 @@ fi
 # Extract fields
 SUMMARY=$(echo "$INPUT" | jq -r '.summary // empty')
 DESCRIPTION=$(echo "$INPUT" | jq -r '.description // empty')
+HAS_DESCRIPTION_ADF=$(echo "$INPUT" | jq -e '.description_adf' > /dev/null 2>&1 && echo true || echo false)
 ISSUE_TYPE=$(echo "$INPUT" | jq -r '.issue_type // "Story"')
 PRIORITY=$(echo "$INPUT" | jq -r '.priority // "Low"')
 LABELS=$(echo "$INPUT" | jq -r '.labels // empty')
@@ -88,16 +89,41 @@ if [ -z "$SUMMARY" ]; then
     exit 1
 fi
 
-if [ -z "$DESCRIPTION" ]; then
-    echo "Error: description is required" >&2
+if [ -z "$DESCRIPTION" ] && [ "$HAS_DESCRIPTION_ADF" != "true" ]; then
+    echo "Error: description or description_adf is required" >&2
     exit 1
 fi
+
+# Guardrail: reject single-paragraph description_adf dumps, mirroring
+# jira-update.sh. Jira ADF ignores bare newlines inside one text node,
+# so the whole description renders as one unformatted block.
+# Descriptions must use structured nodes (heading / bulletList /
+# orderedList / paragraph).
+if [ "$HAS_DESCRIPTION_ADF" = "true" ]; then
+    DOC_TYPE=$(echo "$INPUT" | jq -r '.description_adf.type // empty')
+    if [ "$DOC_TYPE" != "doc" ]; then
+        echo "Error: description_adf.type must be \"doc\"" >&2
+        exit 1
+    fi
+    NODE_COUNT=$(echo "$INPUT" | jq '.description_adf.content | length')
+    FIRST_TYPE=$(echo "$INPUT" | jq -r '.description_adf.content[0].type // empty')
+    FIRST_LEN=$(echo "$INPUT" | jq -r '.description_adf.content[0].content[0].text // "" | length')
+    if [ "$NODE_COUNT" -eq 1 ] && [ "$FIRST_TYPE" = "paragraph" ] && [ "$FIRST_LEN" -gt 500 ]; then
+        echo "Error: description_adf is a single paragraph with $FIRST_LEN chars." >&2
+        echo "Build structured ADF instead: h2 headings, bulletList/orderedList, strong/code marks." >&2
+        echo "See references/refine.md Phase 8 (Description format)." >&2
+        exit 1
+    fi
+fi
+
+DESCRIPTION_ADF_JSON=$(echo "$INPUT" | jq -c '.description_adf // null')
 
 # Build Jira request
 REQUEST=$(jq -n \
     --arg project "$JIRA_PROJECT_KEY" \
     --arg summary "$SUMMARY" \
     --arg description "$DESCRIPTION" \
+    --argjson description_adf "$DESCRIPTION_ADF_JSON" \
     --arg issue_type "$ISSUE_TYPE" \
     --arg priority "$PRIORITY" \
     --arg labels "$LABELS" \
@@ -112,21 +138,27 @@ REQUEST=$(jq -n \
             priority: {
                 name: $priority
             },
-            description: {
-                type: "doc",
-                version: 1,
-                content: [
+            description: (
+                if $description_adf != null then
+                    $description_adf
+                else
                     {
-                        type: "paragraph",
+                        type: "doc",
+                        version: 1,
                         content: [
                             {
-                                type: "text",
-                                text: $description
+                                type: "paragraph",
+                                content: [
+                                    {
+                                        type: "text",
+                                        text: $description
+                                    }
+                                ]
                             }
                         ]
                     }
-                ]
-            },
+                end
+            ),
             issuetype: {
                 name: $issue_type
             }
