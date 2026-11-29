@@ -21,7 +21,15 @@ if [ -z "$NUMBER" ] || [ -z "$OID" ] || [ -z "$BASE" ]; then
 fi
 
 REPO_ROOT=$(git rev-parse --show-toplevel)
-WORKTREE_ROOT="$REPO_ROOT/.pr-review-worktrees"
+REPO_NAME=$(basename "$REPO_ROOT")
+TEMP_BASE="${TMPDIR:-/tmp}"
+TEMP_BASE="${TEMP_BASE%/}"
+
+# Keep review worktrees outside the repository. A worktree inside the repo
+# is visible to the project's own check commands (ESLint, Vitest, and
+# similar), so their results include other branches' code. Override with
+# PR_REVIEW_WORKTREE_ROOT when a specific location is needed.
+WORKTREE_ROOT="${PR_REVIEW_WORKTREE_ROOT:-$TEMP_BASE/factory-pr-review/$REPO_NAME}"
 WORKTREE_PATH="$WORKTREE_ROOT/pr-$NUMBER-${OID:0:12}"
 
 mkdir -p "$WORKTREE_ROOT"
