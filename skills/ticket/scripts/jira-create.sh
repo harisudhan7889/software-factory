@@ -9,9 +9,23 @@ trap 'rm -f "${TMP:-}"' EXIT 2>/dev/null || true
 PROJECT_DIR="$(pwd)"
 PROJECT_ENV="$PROJECT_DIR/.env"
 
+# Git worktrees don't share gitignored files, so a worktree checked out
+# alongside a project's main checkout has no .env of its own even when
+# the main checkout already has one. Fall back to the main worktree's
+# .env (found via the shared .git directory) before giving up.
 if [ ! -f "$PROJECT_ENV" ]; then
-    echo "Error: Project-local .env not found in $PROJECT_DIR" >&2
-    echo "Ask the user to provide JIRA_PROJECT_KEY for this project, then add it to $PROJECT_ENV." >&2
+    GIT_COMMON_DIR="$(git rev-parse --git-common-dir 2>/dev/null || true)"
+    if [ -n "$GIT_COMMON_DIR" ]; then
+        MAIN_WORKTREE_DIR="$(cd "$(dirname "$GIT_COMMON_DIR")" && pwd)"
+        if [ -f "$MAIN_WORKTREE_DIR/.env" ]; then
+            PROJECT_ENV="$MAIN_WORKTREE_DIR/.env"
+        fi
+    fi
+fi
+
+if [ ! -f "$PROJECT_ENV" ]; then
+    echo "Error: Project-local .env not found in $PROJECT_DIR (or its main worktree)" >&2
+    echo "Ask the user to provide JIRA_PROJECT_KEY for this project, then add it to $PROJECT_DIR/.env." >&2
     exit 1
 fi
 
