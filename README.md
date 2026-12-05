@@ -183,6 +183,7 @@ Use when you run:
 
 - `/factory provision` — Create and configure the GitHub repo.
 - `/factory provision-jira` — Create and record the Jira project.
+- `/factory provision-ios` — Check that your Mac is ready for iOS development. You do the Apple steps (macOS, Xcode, license, accounts). The factory installs other items only after you approve them. It does not set up an iOS project or iOS CI.
 - `/factory pr open` — Create a PR for finished work.
 - `/factory pr resolve-conflicts` — Resolve merge conflicts.
 - `/factory pr fix-build` — Diagnose a failed CI build.
@@ -191,7 +192,7 @@ Use when you run:
 
 Do not use for product code. Use project skills for product code.
 
-Key files: `skills/factory/references/github-provisioning.md`, `github-pr.md`, `conflict-resolution.md`, `pipeline-debug.md`, `pr-review.md`, `address-comments.md`, `architecture.md`.
+Key files: `skills/factory/references/github-provisioning.md`, `github-pr.md`, `conflict-resolution.md`, `pipeline-debug.md`, `pr-review.md`, `address-comments.md`, `ios-provisioning.md`, `architecture.md`.
 
 ### 2. `rfc` — Design a feature
 
@@ -442,6 +443,7 @@ RFCs:
 - `0002-github-pull-request-workflow` **(Accepted).** How `/factory pr open` validates the branch, pushes, detects existing PRs, asks for approval, creates the PR, checks CI, and updates Jira. No auto-merge. PR state and CI state stay separate. Post-merge Action moves Jira to Done.
 - `0003-headless-agent-orchestration` **(Proposed).** How one Jira ticket maps to one isolated worktree and one headless worker, with pause on questions and safe PR creation. No auto-merge or deploy in v1.
 - `0005-jira-project-provisioning` **(Accepted).** How `/factory provision-jira` creates a Jira project, verifies it, and records its key in `.env` and `.factory/project.yml` so the existing `ticket` skill can use it. Approval required before creation; never duplicates or overwrites an existing project.
+- `0008-ios-environment-provisioning` **(Accepted).** How `/factory provision-ios` inspects a Mac without changing it, compares it with current Apple requirements, and installs only approved items. It never runs `sudo`, signs in, or accepts a license.
 
 ADRs:
 
