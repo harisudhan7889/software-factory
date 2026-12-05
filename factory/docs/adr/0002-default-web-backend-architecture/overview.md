@@ -237,10 +237,12 @@ applies.
 
 - This is a factory-level default. It does not replace any single
   product's RFC or ADRs.
-- A new project RFC adopts this default by reference or cites the
-  project exception ADR when one exists. The RFC still designs the
-  product-specific schema, API surface, functions, storage, and
-  environment mapping.
+- A new project RFC follows this default unless a project exception ADR
+  exists, and cites that exception ADR when it does. The RFC states the
+  concrete platform and its reasons in project terms. It does not cite
+  factory ADR numbers, factory file paths, or factory policy IDs (see
+  `## Amendments`). The RFC still designs the product-specific schema,
+  API surface, functions, storage, and environment mapping.
 - A project exception ADR overrides this default for that project
   only, once accepted. It must be explicitly approved before
   implementation, per `policies/guardrails.md` (`GR-APPROVAL-001`).
@@ -266,6 +268,23 @@ applies.
   Supabase provisioning); Edge Function versus exception-backend
   selection criteria per workload; standard RLS and tenant-isolation
   test pack.
+
+## Amendments
+
+### Amendment 1 — Project RFCs do not cite factory artifacts (2026-12-05)
+
+The original decision and exception conditions are unchanged.
+
+Previous text under "Relationship to project RFCs/ADRs": "A new project
+RFC adopts this default by reference or cites the project exception ADR
+when one exists."
+
+Reason: a project RFC belongs to its project and must stand without
+factory documents.
+
+Evidence: in a real `rfc create` run, the generated files cited a factory
+ADR and a factory file path because the procedure required it. The user
+asked for these details to be removed.
 
 ## References
 

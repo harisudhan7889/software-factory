@@ -45,7 +45,11 @@ mkdir -p docs/rfc/NNNN-short-title
 
 ## Step 4: Generate overview.md
 
-Follow the structure in `references/overview.md` exactly and create it under `docs/rfc/NNNN-short-title`. Fill all sections from the user-provided context:
+Follow the structure in `references/overview.md` exactly and create it under `docs/rfc/NNNN-short-title`.
+
+**No factory details in generated files.** RFC files belong to the project. Factory ADRs, policies, and procedures guide your choices, but `overview.md` and the platform files MUST NOT contain factory ADR numbers, factory file paths, or factory policy IDs. State the choice or requirement itself, with its reason in project terms. References to the project's own RFCs and ADRs are allowed.
+
+Fill all sections from the user-provided context:
 
 - **Status:** Always `Proposed`
 - **Date:** Today's date
@@ -67,7 +71,7 @@ Follow the structure in `references/overview.md` exactly and create it under `do
 
 ## Step 5: Generate platform files
 
-For each platform, follow the structure in `references/platform.md` exactly. Fill **Backend platform** (default: factory ADR-0002 remote/managed Supabase; cite the project exception ADR instead when one exists) and map every Data storage row to its platform service with expiry and secret-boundary notes. Use platform-idiomatic patterns:
+For each platform, follow the structure in `references/platform.md` exactly. Fill **Backend platform** with the concrete platform and its reasons in project terms (the factory default, remote/managed Supabase per environment, guides the choice but is not cited; cite the project exception ADR when one exists) and map every Data storage row to its platform service with expiry and secret-boundary notes. Use platform-idiomatic patterns:
 
 
 | Platform | File         | Language   | Async                   | Error Pattern                         | Storage                    |
@@ -97,7 +101,8 @@ Before completing, verify:
 - [ ] The Work breakdown table is populated (one row per ticket, each mapped to an Epic and a phase); no placeholder rows remain
 - [ ] Foundation is scheduled or verified: no `Files` entry assumes a framework/scaffold that has neither a breakdown row nor recorded in-repo evidence
 - [ ] Platform files match the template structure (APIs, Error Model, Data storage, Code, Degree of constraint, Alternatives, File structure)
-- [ ] Every platform file with server-side data or logic declares **Backend platform** (factory ADR-0002 default by reference, or the project exception ADR) and every Data storage row names its platform service with expiry and secret-boundary notes — no bare "server-side"
+- [ ] Every platform file with server-side data or logic declares **Backend platform** (the concrete platform with project-specific reasons, plus the project exception ADR when one exists) and every Data storage row names its platform service with expiry and secret-boundary notes — no bare "server-side"
+- [ ] No generated RFC file contains a factory ADR number, factory file path, or factory policy ID
 - [ ] Platform file headers link back to `overview.md`
 - [ ] The RFC index (`docs/rfc/UPDATES.md`) has the new entry
 - [ ] RFC number is sequential and doesn't conflict with existing entries.
