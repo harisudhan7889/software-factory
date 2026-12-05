@@ -11,12 +11,12 @@ An RFC is a detailed technical design proposal for a significant feature or chan
 1. Create a new directory with the next sequential number within the project directory:
 
 ```bash
-mkdir docs/rfc/NNNN-short-title
+mkdir -p docs/rfc/NNNN-short-title
 ```
 
 2. Create an `overview.md` using the template structure below.
 3. Add platform-specific files as needed (`ios.md`, `android.md`, `web.md`).
-4. Add an entry to the index table below.
+4. Add an entry to the index table in `docs/rfc/UPDATES.md`.
 
 ## Template: overview.md
 
@@ -68,7 +68,7 @@ mkdir docs/rfc/NNNN-short-title
 
 ```text
 docs/rfc/
-├── README.md
+├── UPDATES.md            ← RFC index table
 ├── 0001-short-title/
 │   ├── overview.md       ← shared context, goals, system diagram, security, phases
 │   ├── ios.md            ← Swift API, Keychain, ASWebAuthenticationSession

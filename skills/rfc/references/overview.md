@@ -3,7 +3,7 @@
 **Status:** Proposed | Accepted | Rejected  
 **Date:** YYYY-MM-DD  
 **Authors:** [name(s)]  
-**Jira Epic:** [ADVERIFY-XXX](#)
+**Jira Epic:** [<PROJECT-KEY>-XXX](#)
 
 ## Context and scope
 
@@ -51,7 +51,7 @@
 
 | # | Task | Epic | Platform | Phase | Depends-on | Files | Type | Ticket |
 |---:|---|---|---|---:|---|---|---|---|
-| 1 | <!-- concrete, self-contained deliverable --> | [ADVERIFY-XXX](#) | iOS / Android / Web / All | 1 | - | `path/to/File.swift` | Story / Task / Spike | TBD |
+| 1 | <!-- concrete, self-contained deliverable --> | [<PROJECT-KEY>-XXX](#) | iOS / Android / Web / All | 1 | - | `path/to/File.swift` | Story / Task / Spike | TBD |
 
 ## Alternatives considered
 

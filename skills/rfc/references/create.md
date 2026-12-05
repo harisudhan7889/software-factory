@@ -9,7 +9,7 @@ The `<context>` is free-form text describing the feature, design, or proposal. I
 Read `references/README.md` to understand:
 
 - The current directory structure and conventions
-- The next available RFC number (from the Index table)
+- The next available RFC number (from the Index table in `docs/rfc/UPDATES.md` and the existing `docs/rfc/NNNN-*` directories; `0001` if neither exists)
 - How files should be organized
 
 Then read the templates:
@@ -35,9 +35,11 @@ Do NOT ask if the context already makes these clear.
 Assign the next sequential number (zero-padded to 4 digits) and create:
 
 ```bash
-mkdir docs/rfc/NNNN-short-title
-mkdir docs/rfc/UPDATES.md
+mkdir -p docs/rfc/NNNN-short-title
+[ -e docs/rfc/UPDATES.md ] || printf '# RFC Index\n\n| RFC | Title | Status | Date |\n|---|---|---|---|\n' > docs/rfc/UPDATES.md
 ```
+
+`docs/rfc/UPDATES.md` is the RFC index file. If it is a directory, tell the user and ask before you replace it.
 
 
 
@@ -77,7 +79,7 @@ For each platform, follow the structure in `references/platform.md` exactly. Fil
 
 
 
-## Step 6: Update the README index
+## Step 6: Update the RFC index
 
 Append a row to the Index table in `docs/rfc/UPDATES.md`:
 
@@ -97,5 +99,5 @@ Before completing, verify:
 - [ ] Platform files match the template structure (APIs, Error Model, Data storage, Code, Degree of constraint, Alternatives, File structure)
 - [ ] Every platform file with server-side data or logic declares **Backend platform** (factory ADR-0002 default by reference, or the project exception ADR) and every Data storage row names its platform service with expiry and secret-boundary notes — no bare "server-side"
 - [ ] Platform file headers link back to `overview.md`
-- [ ] README index is updated with the new entry
+- [ ] The RFC index (`docs/rfc/UPDATES.md`) has the new entry
 - [ ] RFC number is sequential and doesn't conflict with existing entries.

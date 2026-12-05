@@ -29,7 +29,7 @@ Do not use for a single architectural decision (use `adr`), a single Jira ticket
 
 ## create
 
-Scaffold a new RFC from free-form `<context>`: read the README + overview.md, ask only for missing title/platforms/authors, generate `overview.md` and platform files, update the README index, and offer to create a tracking Jira Epic.
+Scaffold a new RFC from free-form `<context>`: read the README + overview.md, ask only for missing title/platforms/authors, generate `overview.md` and platform files, update the RFC index (`docs/rfc/UPDATES.md`), and offer to create a tracking Jira Epic.
 
 See `references/create.md` for the full procedure.
 
@@ -55,7 +55,7 @@ See `references/build.md` for the full procedure.
 
 ## Verification
 
-- [ ] `create`: `overview.md`, platform files, and the README index entry all exist and agree.
+- [ ] `create`: `overview.md`, platform files, and the RFC index entry all exist and agree.
 - [ ] `breakdown`: user approved the ticket plan before any Jira write; the Work breakdown table holds real ticket keys and no `_TBD_` rows; a retry created no duplicates.
 - [ ] `build`: every ticket went through the `implementation` skill's approval gate; verification evidence is reported per wave.
 - [ ] No secrets appear in any RFC.
